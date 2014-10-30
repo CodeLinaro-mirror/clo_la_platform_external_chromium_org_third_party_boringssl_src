@@ -12,12 +12,16 @@ else()
 	if (CMAKE_CL_64)
 		message("Using masm")
 		set(PERLASM_STYLE masm)
+		enable_language(ASM_MASM)
 	else()
 		message("Using win32n")
 		set(PERLASM_STYLE win32n)
+
+		# On 32-bit, upstream supports only NASM, not MASM. We'll use Yasm, specifically.
+		set(CMAKE_ASM_NASM_COMPILER "yasm")
+		enable_language(ASM_NASM)
 	endif()
 	set(ASM_EXT asm)
-	enable_language(ASM_MASM)
 endif()
 
 function(perlasm dest src)
@@ -27,9 +31,10 @@ function(perlasm dest src)
 		DEPENDS
 		${src}
 		${PROJECT_SOURCE_DIR}/crypto/perlasm/x86_64-xlate.pl
+		${PROJECT_SOURCE_DIR}/crypto/perlasm/x86asm.pl
 		${PROJECT_SOURCE_DIR}/crypto/perlasm/x86gas.pl
-		${PROJECT_SOURCE_DIR}/crypto/perlasm/x86asm.pl
-		${PROJECT_SOURCE_DIR}/crypto/perlasm/x86asm.pl
+		${PROJECT_SOURCE_DIR}/crypto/perlasm/x86masm.pl
+		${PROJECT_SOURCE_DIR}/crypto/perlasm/x86nasm.pl
 		WORKING_DIRECTORY .
 	)
 endfunction()
